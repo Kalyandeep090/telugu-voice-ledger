@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telugu Voice Ledger — Kirana Voice Bookkeeping</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>🎙️ Telugu Voice Ledger</h1>
+      <p class="subtitle">Namaskaram! Speak in Telugu, Tanglish, or English</p>
+    </div>
+    <span id="engineBadge" class="badge">Loading...</span>
+    <button id="resetBtn" class="badge" style="cursor:pointer;border:1px solid rgba(255,255,255,0.4);" type="button">Reset Demo</button>
+  </header>
+
+  <main class="container">
+    <!-- Dashboard KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi-card sales">
+        <span class="kpi-label">Today's Sales</span>
+        <strong id="kpiSales" class="kpi-value">₹0</strong>
+      </div>
+      <div class="kpi-card credit">
+        <span class="kpi-label">Pending Credit (Udhaar)</span>
+        <strong id="kpiCredit" class="kpi-value">₹0</strong>
+      </div>
+      <div class="kpi-card expense">
+        <span class="kpi-label">Expenses</span>
+        <strong id="kpiExpense" class="kpi-value">₹0</strong>
+      </div>
+    </section>
+
+    <!-- Voice & Input Hub -->
+    <section class="voice-hub">
+      <div class="lang-row">
+        <label for="langSelect">Speech Language:</label>
+        <select id="langSelect">
+          <option value="te-IN">Telugu / Tanglish (te-IN)</option>
+          <option value="en-IN" selected>Indian English / Tanglish (en-IN)</option>
+        </select>
+      </div>
+
+      <button id="micBtn" class="mic-btn" type="button">
+        <span class="mic-icon">🎤</span>
+        <span id="micLabel">Tap &amp; Speak Transaction</span>
+      </button>
+      <p id="statusText" class="status-text">Ready — try saying: "Ravi ki 500 rupayala saman credit lo ichanu"</p>
+
+      <!-- Manual / Fallback Input (Works in any environment without mic) -->
+      <div class="fallback-box">
+        <input id="textInput" type="text" placeholder="Or type / edit spoken text here..." />
+        <button id="parseBtn" class="btn-primary" type="button">Process</button>
+      </div>
+
+      <!-- Quick One-Tap Test Phrases -->
+      <div class="chips">
+        <button type="button" class="chip" data-phrase="Ravi ki 500 rupayala saman credit lo ichanu">+ Credit: Ravi ₹500</button>
+        <button type="button" class="chip" data-phrase="Today I sold 5 kg rice for 250 rupees">+ Sale: 5kg Rice ₹250</button>
+        <button type="button" class="chip" data-phrase="Ravi paid 200 rupees today">+ Repaid: Ravi ₹200</button>
+        <button type="button" class="chip" data-phrase="Paid 150 rupees for transport">+ Expense: ₹150</button>
+        <button type="button" class="chip query-chip" data-phrase="How much does Ravi owe me?">? Ask: Ravi Balance</button>
+        <button type="button" class="chip query-chip" data-phrase="How much did I sell today?">? Ask: Today's Sales</button>
+      </div>
+    </section>
+
+    <!-- Spoken Query Answer Banner -->
+    <section id="queryCard" class="card query-card hidden">
+      <div class="card-header">
+        <strong>🔊 Spoken Answer</strong>
+        <button id="speakAnswerBtn" class="btn-small" type="button">Replay Audio</button>
+      </div>
+      <p id="queryAnswerText" class="answer-text"></p>
+    </section>
+
+    <!-- Mandatory Confirmation Card (Never Auto-Saves) -->
+    <section id="confirmCard" class="card confirm-card hidden">
+      <h3>Verify Before Saving</h3>
+      <p id="heardPreview" class="heard-text"></p>
+      <p id="missingWarning" class="warning-text hidden"></p>
+
+      <div class="form-grid">
+        <label>
+          Type
+          <select id="editType">
+            <option value="sale">Cash Sale</option>
+            <option value="credit_sale">Credit Sale (Udhaar)</option>
+            <option value="repayment">Customer Repayment</option>
+            <option value="expense">Shop Expense</option>
+          </select>
+        </label>
+        <label>
+          Customer / Party
+          <input id="editCustomer" type="text" placeholder="Customer name" />
+        </label>
+        <label>
+          Item / Note
+          <input id="editItem" type="text" placeholder="Item details" />
+        </label>
+        <label>
+          Amount (₹)
+          <input id="editAmount" type="number" min="1" step="1" />
+        </label>
+      </div>
+
+      <div class="confirm-actions">
+        <button id="saveTxBtn" class="btn-confirm" type="button">✓ Confirm &amp; Save</button>
+        <button id="cancelTxBtn" class="btn-cancel" type="button">✕ Cancel</button>
+      </div>
+    </section>
+
+    <!-- Ledger Tabs -->
+    <section class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="txTab" type="button">Recent Transactions</button>
+        <button class="tab" data-tab="custTab" type="button">Customer Credit Ledger</button>
+      </div>
+
+      <div id="txTab" class="tab-panel">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Customer</th>
+              <th>Item</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+
+      <div id="custTab" class="tab-panel hidden">
+        <input id="custSearch" class="search-input" type="text" placeholder="Search customer name..." />
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Pending Udhaar</th>
+            </tr>
+          </thead>
+          <tbody id="custBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
